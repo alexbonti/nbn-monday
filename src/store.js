@@ -45,6 +45,20 @@ module.exports = {
   },
 
   /**
+   * Update fields on an existing fault report.
+   * @param {string} faultId
+   * @param {object} fields  - Partial fields to merge in
+   * @returns {object|undefined}  Updated report, or undefined if not found
+   */
+  update(faultId, fields) {
+    const existing = store.get(faultId);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...fields };
+    store.set(faultId, updated);
+    return updated;
+  },
+
+  /**
    * Clear all stored reports.
    * Used between tests to ensure a clean state.
    */
