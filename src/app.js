@@ -32,8 +32,9 @@ const VALID_FAULT_TYPES = new Set([
 app.post('/report-fault', (req, res) => {
   const { customerId, faultType, address, description } = req.body || {};
 
+  const body = req.body || {};
   const missing = ['customerId', 'faultType', 'address', 'description']
-    .filter(f => !req.body[f] || typeof req.body[f] !== 'string' || !req.body[f].trim());
+    .filter(f => !body[f] || typeof body[f] !== 'string' || !body[f].trim());
 
   if (missing.length) {
     return res.status(400).json({
@@ -107,7 +108,7 @@ app.patch('/fault-status/:fault_id', (req, res) => {
     });
   }
 
-  if (!ALLOWED_TRANSITIONS[report.status].includes(status)) {
+  if (!(ALLOWED_TRANSITIONS[report.status] || []).includes(status)) {
     return res.status(409).json({
       error: 'CONFLICT',
       message: `Cannot transition from ${report.status} to ${status}`,

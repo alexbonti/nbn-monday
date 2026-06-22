@@ -25,7 +25,8 @@ module.exports = {
    * @returns {object|undefined}
    */
   findById(faultId) {
-    return store.get(faultId);
+    const record = store.get(faultId);
+    return record ? { ...record } : undefined;
   },
 
   /**
@@ -55,7 +56,7 @@ module.exports = {
     if (!existing) return undefined;
     const updated = { ...existing, ...fields };
     store.set(faultId, updated);
-    return updated;
+    return { ...updated };
   },
 
   /**

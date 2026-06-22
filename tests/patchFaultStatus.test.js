@@ -117,4 +117,20 @@ describe('PATCH /fault-status/:fault_id', () => {
     const res = await request(app).patch(`/fault-status/${id}`).send({ status: 'RESOLVED' });
     expect(res.status).toBe(409);
   });
+
+  it('blocks self-transition SUBMITTED → SUBMITTED', async () => {
+    const id = await createReport();
+    const res = await request(app).patch(`/fault-status/${id}`).send({ status: 'SUBMITTED' });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('CONFLICT');
+  });
+
+  it('blocks any transition out of RESOLVED (terminal state)', async () => {
+    const id = await createReport();
+    await request(app).patch(`/fault-status/${id}`).send({ status: 'IN_PROGRESS' });
+    await request(app).patch(`/fault-status/${id}`).send({ status: 'RESOLVED' });
+    const res = await request(app).patch(`/fault-status/${id}`).send({ status: 'IN_PROGRESS' });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('CONFLICT');
+  });
 });
